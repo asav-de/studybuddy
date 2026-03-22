@@ -1,10 +1,11 @@
 from pathlib import Path
 import json
 
-DEFAULT_DATA = {
-        "cards": [], 
-        "diary": [], 
-        "meta": {"version": "1.0"}}
+DEFAULT_DATA: dict[str, list | dict] = {
+    "cards": [],
+    "diary": [],
+    "meta": {"version": "1.0"}}
+
 
 def load_data(filename: str) -> dict[str, object]:
     """Loaded Data with run App"""
@@ -19,17 +20,17 @@ def data_path_check(filename: str) -> Path:
     if data_path.exists():
         try:
             with data_path.open("r", encoding="utf-8") as f:
-                    json.load(f)
+                json.load(f)
         except (json.JSONDecodeError, ValueError):
             with data_path.open("w", encoding="utf-8") as f:
-                    json.dump(DEFAULT_DATA, f, ensure_ascii=False, indent=2)
+                json.dump(DEFAULT_DATA, f, ensure_ascii=False, indent=2)
     else:
         with open(filename, "x", encoding="utf-8") as f:
             json.dump(DEFAULT_DATA, f, ensure_ascii=False, indent=2)
     return data_path
 
 
-def save_data(DEFAULT_DATA: dict, filename: str) -> None:
+def save_data(data: dict, filename: str) -> None:
     """Saved building DEFAULT_DATA"""
     with open(filename, "w", encoding="utf-8") as f:
-        json.dump(DEFAULT_DATA, f, ensure_ascii=False, indent=2)
+        json.dump(data, f, ensure_ascii=False, indent=2)
