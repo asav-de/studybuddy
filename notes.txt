@@ -1,7 +1,0 @@
-Hello World
-
-Hello Python
-
-Python World
-
-Hello Iwan
