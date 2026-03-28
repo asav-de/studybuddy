@@ -16,7 +16,7 @@ def run_app() -> None:
     studybuddy.cli.show_banner()
     users_name: str = input("Enter your name please\n").strip()
     greeting(users_name)
-    data: dict = studybuddy.storage.load_data(DATA_FILE)
+    data: dict[str, object]= studybuddy.storage.load_data(DATA_FILE)
     while running:
         # Print menu
         studybuddy.cli.show_menu()
@@ -43,4 +43,4 @@ def run_app() -> None:
 
 
 if __name__ == "__main__":
-	run_app()
+    run_app()

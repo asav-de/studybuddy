@@ -30,7 +30,7 @@ def data_path_check(filename: str) -> Path:
     return data_path
 
 
-def save_data(data: dict, filename: str) -> None:
+def save_data(data: dict[str, object], filename: str) -> None:
     """Saved building DEFAULT_DATA"""
     with open(filename, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
