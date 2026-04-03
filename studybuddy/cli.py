@@ -1,4 +1,5 @@
 import re
+from . import models
 
 h_width: int = 88//2
 BORDER_CORNER: str = "$"
@@ -32,12 +33,12 @@ width_en: int = 35
 width_ru: int = 30
 
 
-def max_id(cards: list[dict[str, object]]) -> int:
+def max_id(cards: list[models.Card]) -> int:
     """build id for a new card"""
-    return max((card["id"] for card in cards), default=0) + 1
+    return max((card.id for card in cards), default=0) + 1
 
 
-def add_card(cards: list[dict[str, object]]) -> None:
+def add_card(cards: list[models.Card]) -> None:
     """adding new card for list"""
     while True:
         front: str = input("Enter a phrase for English \n").strip()
@@ -47,22 +48,23 @@ def add_card(cards: list[dict[str, object]]) -> None:
         else:
             print("\nInput must not be empty !!!")
     id_card: int = max_id(cards)
-    new_card: dict[str, object] = {
-        "id": id_card,
-        "front": front,
-        "back": back,
-        "added_at": "2026-01-01",
-        "source": "",
-        "stats": {
-            "attempts": 0,
-            "correct": 0,
-            "last_seen": None}
-    }
+    new_card: models.Card = models.Card(
+        id= id_card,
+        front= front,
+        back= back,
+        added_at= "2026-01-01",
+        source= "",
+        stats= models.CardStats (
+            attempts= 0,
+            correct= 0,
+            last_seen= None
+        )
+    )
     cards.append(new_card)
     print(f"Card was added. {len(cards)} cards in total")
 
 
-def list_cards(cards: list[dict[str, object]]) -> None:
+def list_cards(cards: list[models.Card]) -> None:
     """displays all existing cards"""
     if not cards:
         print("There are no cards yet. Add the first one!")
@@ -73,9 +75,9 @@ def list_cards(cards: list[dict[str, object]]) -> None:
                     {horizontal_frame}"""
         print(table)
         for i, card in enumerate(cards, start=1):
-            en: str = card["front"]
-            ru: str = card["back"]
-            stat: str = f"{card['stats']['correct']}/{card['stats']['attempts']}"
+            en: str = card.front
+            ru: str = card.back
+            stat: str = f"{card.stats.correct}/{card.stats.attempts}"
             all_info: str = f"""
                     |{i:^{width_id}}| {en:<{width_en}} | {ru:<{width_ru}} |    {stat}    |"""
             print(all_info)

@@ -1,5 +1,6 @@
 import studybuddy.storage
 import studybuddy.cli
+import studybuddy.models
 
 selected: str = "You did selected "
 stub: str = "\n This feature will be implemented later"
@@ -16,7 +17,7 @@ def run_app() -> None:
     studybuddy.cli.show_banner()
     users_name: str = input("Enter your name please\n").strip()
     greeting(users_name)
-    data: dict[str, object]= studybuddy.storage.load_data(DATA_FILE)
+    data: list[studybuddy.models.Card]= studybuddy.storage.load_data(DATA_FILE)
     while running:
         # Print menu
         studybuddy.cli.show_menu()
@@ -25,10 +26,10 @@ def run_app() -> None:
         menu_string: list[str] = choice.replace(".", "").split()
         match menu_string[0]:
             case "1":
-                studybuddy.cli.add_card(data["cards"])
+                studybuddy.cli.add_card(data)
                 studybuddy.storage.save_data(data, DATA_FILE)
             case "2":
-                studybuddy.cli.list_cards(data["cards"])
+                studybuddy.cli.list_cards(data)
             case "3":
                 print(f"{selected} {choice}. {stub}")
             case "4":
