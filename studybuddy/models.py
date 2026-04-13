@@ -1,5 +1,8 @@
 from dataclasses import dataclass, field
 
+class EmptyInputError(Exception):
+    pass
+
 @dataclass
 class CardStats:
     attempts: int = 0

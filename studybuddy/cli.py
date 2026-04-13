@@ -37,16 +37,22 @@ def max_id(cards: list[models.Card]) -> int:
     """build id for a new card"""
     return max((card.id for card in cards), default=0) + 1
 
+def require_input(value: str) -> str:
+    if not value.strip():
+        raise models.EmptyInputError()
+    return value
+
 
 def add_card(cards: list[models.Card]) -> None:
     """adding new card for list"""
     while True:
-        front: str = input("Enter a phrase for English \n").strip()
-        back: str = input("How do you spell that for ru \n").strip()
-        if front and back:
+        try:
+            front: str = require_input(input("Enter a phrase for English \n")).strip()
+            back: str = require_input(input("How do you spell that for ru \n")).strip()
             break
-        else:
+        except models.EmptyInputError:
             print("\nInput must not be empty !!!")
+            continue
     id_card: int = max_id(cards)
     new_card: models.Card = models.Card(
         id= id_card,
@@ -62,7 +68,7 @@ def add_card(cards: list[models.Card]) -> None:
     )
     cards.append(new_card)
     print(f"Card was added. {len(cards)} cards in total")
-
+    
 
 def list_cards(cards: list[models.Card]) -> None:
     """displays all existing cards"""

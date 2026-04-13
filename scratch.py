@@ -1,47 +1,60 @@
-from dataclasses import dataclass, asdict
+import json
+from pathlib import Path
+class EmptyInputError(Exception):
+    pass
+# Task 11.1 # Task 11.1 # Task 11.1
 
-# Task 10.1 # Task 10.1 # Task 10.1
-print("Task 10.1 # Task 10.1 # Task 10.1")
+
+def safe_divide(a: float, b: float) -> float | None:
+    try:
+        return a / b
+    except ZeroDivisionError:
+        print("Division by Zero")
+
+nums: list[float] = []
+
+for i in range(2):
+    nums.append(float(input(f"enter {i + 1} items \n").strip()))
+
+a, b = nums
+result: float | None = safe_divide(a, b)
+print(result)
+
+def read_json_file(path: str) -> dict | None:
+    data_path: Path = Path(path)
+    try:
+        with data_path.open("r", encoding="utf-8") as f:
+            raw_data: dict[str, object] = json.load(f)
+            return raw_data
+    except FileNotFoundError:
+        print(f"file {data_path} not found")
+        return None
+    except json.JSONDecodeError:
+        print(f"file {data_path} is corrupted")
+        return None
+
+print(read_json_file("/home/andrii/studybuddy-project/data.json"))
+
+def ask_number(value: str) -> int:
+    while True:
+        try:
+            return int(input(value))
+        except ValueError:
+            print("incorrect input")
+            
+print(ask_number("enter a value \n"))
 
 
-@dataclass
-class Book:
-    title: str 
-    author: str
-    pages: int
-    is_read: bool = False
+def require_input(value: str) -> str:
+    if not value.strip():
+        raise EmptyInputError()
+    return value
+
+try:
+    users_input: str = require_input(input("enter the text \n"))
+    print(users_input)
+except EmptyInputError:
+    print("empty input")
+
+def get_int_input(prompt: str, min_val: int = 1, max_val: int = 9) -> int:
     
-    
-    def summary(self) -> str:
-        read = "[been read]" if self.is_read else "[not been read]"
-        result: str = f" {self.title} by {self.author} ({self.pages}pag.) {read}"
-        return result
-
-english: Book = Book("English for beginner", "Oxford", 365, False)
-german: Book = Book("German for job", "GmbH", 200, True)
-alphabet: Book = Book("From A to Z", "Michael Jackson", 25, False)
-
-print(f"{english}\n{german}\n{alphabet}")
-print(english.summary())
-
-@dataclass
-class Stats:
-    attempts: int = 0
-    correct: int = 0
-    
-    def percent(self) -> float:
-        return 0.0 if self.attempts == 0 else self.correct/self.attempts * 100
-    
-@dataclass
-class Card:
-    front: str
-    back: str
-    
-first_card: Card = Card(front= "How are you?", back= "Как твои дела?")
-second_card: Card = Card(front= "I dont know", back= "Я не знаю")
-third_card: Card = Card(front= "Have a good day", back= "Хорошего тебе дня")
-
-cards: list[Card] = [first_card, second_card, third_card]
-
-for card in cards:
-    print(asdict(card))

@@ -23,15 +23,26 @@ def load_data(filename: str) -> list[models.Card]:
 def data_path_check(filename: str) -> Path:
     """Check for Data Path if none or Error it makes new Default DEFAULT_DATA"""
     data_path: Path = Path(filename)
-    if data_path.exists():
-        try:
-            with data_path.open("r", encoding="utf-8") as f:
-                json.load(f)
-        except (json.JSONDecodeError, ValueError):
-            with data_path.open("w", encoding="utf-8") as f:
-                json.dump(DEFAULT_DATA, f, ensure_ascii=False, indent=2)
-    else:
-        with open(filename, "x", encoding="utf-8") as f:
+    
+    try:
+        with data_path.open("r", encoding="utf-8") as f:
+            json.load(f)
+            
+    except FileNotFoundError:
+        with data_path.open("x", encoding="utf-8") as f:
+            json.dump(DEFAULT_DATA, f, ensure_ascii=False, indent=2)
+            
+    except json.JSONDecodeError:
+        print(f"File {data_path.name} damaged, create a new one")
+        backup_path: Path = data_path.with_name(f"{data_path.stem}.bak{data_path.suffix}")
+        data_path.replace(backup_path)
+        
+        with data_path.open("w", encoding="utf-8") as f:
+            json.dump(DEFAULT_DATA, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"download error {e}")
+        
+        with data_path.open("w", encoding="utf-8") as f:
             json.dump(DEFAULT_DATA, f, ensure_ascii=False, indent=2)
     return data_path
 
@@ -46,8 +57,16 @@ def save_data(data: list[models.Card], filename: str) -> None:
     "diary": [],
     "meta": {"version": "1.0"},
 }
-    with open(filename, "w", encoding="utf-8") as f:
-        json.dump(data_dict, f, ensure_ascii=False, indent=2)
+    try:
+        with open(filename, "w", encoding="utf-8") as f:
+            json.dump(data_dict, f, ensure_ascii=False, indent=2)
+            
+    except PermissionError:
+        print(f"No permission to write to file {filename}")
+        
+    except OSError as e:
+        print(f"disk operation error {e}")
+        
         
 def card_from_dict(data: dict[str, object]) -> models.Card:
     stats_data: dict[str, object] = data["stats"]
